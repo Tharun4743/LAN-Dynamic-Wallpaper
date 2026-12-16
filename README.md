@@ -41,7 +41,7 @@ flowchart LR
 
 ## Technical Approach & System Architecture
 
-`mermaid
+```mermaid
 flowchart TD
     Drop["Wallpapers/ Drop Folder"] --> Pub["Host/Publisher.ps1 (FileSystemWatcher & Magic-Byte Check)"]
     Pub --> Manifest["Atomic manifest.json (SHA-256 Hashes)"]
@@ -50,7 +50,7 @@ flowchart TD
     Host <-->|"RBAC REST API (/api/v1/manifest, /wallpaper, /heartbeat)"| Client
     Client --> Cache["%LOCALAPPDATA% Local Cache (Windows ACLs)"]
     Cache --> Engine["Client/Wallpaper.ps1 (Win32 SystemParametersInfoW)"]
-`
+```
 
 ---
 
@@ -120,7 +120,7 @@ flowchart TD
 
 ## 🔒 License
 
-**Proprietary and Strictly Restricted Software** — Copyright © 2024–2026 **Tharunkumar K**. All Rights Reserved. Governed by [LICENSE.md](LICENSE.md). See [REPORT.pdf](REPORT.pdf) for the technical architecture report.
+**Proprietary and Strictly Restricted Software** — Copyright © **Tharunkumar K**. All Rights Reserved. Governed by [LICENSE.md](LICENSE.md). See [REPORT.pdf](REPORT.pdf) for the technical architecture report.
 
 <!--
 SEO & Recruiter Metadata:
