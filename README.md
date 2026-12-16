@@ -25,6 +25,43 @@ flowchart LR
 
 ---
 
+## Existing Solutions & Critical Gaps
+
+- **Active Directory GPO Limitations**: Group Policy desktop wallpaper enforcement relies on static UNC paths, requires domain-joined machines, lacks real-time slideshow rotation, and often fails silently on non-domain or workgroup lab networks.
+- **Heavy Third-Party RMM / MDM Agents**: Commercial endpoint management tools introduce licensing costs, external runtime dependencies, cloud-connectivity requirements, and unnecessary administrative overhead for air-gapped or local-only LAN environments.
+- **Manual & Insecure File Distribution**: Ad-hoc shared-folder scripts typically lack cryptographic integrity checks, expose host credentials or admin controls, and require elevated privileges on client workstations.
+
+---
+
+## Proposed Solution
+
+**LAN Dynamic Wallpaper** provides a zero-dependency, native Windows client-server synchronization system built entirely on PowerShell 5.1+ and .NET. A central host (Host.ps1 and Publisher.ps1) watches a local Wallpapers/ drop folder, validates media via binary magic numbers, generates an atomic SHA-256 manifest.json, and serves assets over an RBAC-protected REST API (:8765) with UDP broadcast discovery (:8766). Standard-user client agents (Client.ps1 and Wallpaper.ps1) auto-discover the host, cache verified media locally in %LOCALAPPDATA% with restrictive ACLs, and update the desktop wallpaper via Win32 SystemParametersInfoW.
+
+---
+
+## Technical Approach & System Architecture
+
+`mermaid
+flowchart TD
+    Drop["Wallpapers/ Drop Folder"] --> Pub["Host/Publisher.ps1 (FileSystemWatcher & Magic-Byte Check)"]
+    Pub --> Manifest["Atomic manifest.json (SHA-256 Hashes)"]
+    Manifest --> Host["Host/Host.ps1 (HttpListener :8765 & UdpClient :8766)"]
+    Host -->|"UDP Broadcast / Onboarding Portal"| Client["Client/Client.ps1 (Standard-User Agent & Mutex)"]
+    Host <-->|"RBAC REST API (/api/v1/manifest, /wallpaper, /heartbeat)"| Client
+    Client --> Cache["%LOCALAPPDATA% Local Cache (Windows ACLs)"]
+    Cache --> Engine["Client/Wallpaper.ps1 (Win32 SystemParametersInfoW)"]
+`
+
+---
+
+## Impact
+
+- **Zero-Dependency Fleet Deployment**: Eliminates external runtimes, cloud dependencies, and domain-controller requirements across 30–100+ Windows 11/10 workstations.
+- **Hardened Security & Integrity**: Enforces 256-bit AuthSecret / AdminSecret RBAC separation, binary magic-number validation, path-traversal protection, and X-Image-Sha256 verification.
+- **Verified Scalability**: Validated by an automated 7-suite PowerShell test harness (Tests/Run-All-Tests.ps1), including security penetration checks and 100-client concurrency benchmarking (Tests/Test-100Clients.ps1).
+
+---
+
 ## ✨ Key Features
 
 - **Zero-Dependency Native Windows Stack**: Engineered purely with Windows PowerShell 5.1+, .NET (`HttpListener`, `UdpClient`, `FileSystemWatcher`), and Win32 P/Invoke (`user32.dll` `SystemParametersInfoW`) without external packages or runtimes.
